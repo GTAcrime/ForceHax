@@ -760,7 +760,8 @@ const int kAutoMiniXS[] = {VK_F4, VK_F2, VK_HOME, VK_F11, VK_END, 0, 0, 0, 0, 0,
 // auto-center), F9 (performance HUD) and F10 (settings menu), plus [ and ] for aim sensitivity and Alt+Enter. Read in
 // Vodka's source, 2026-12-09 (crates/larp-hle/src/modules/gameinput.rs, gameinput/mnk.rs, settings/menu.rs).
 // Its default bindings.ini has no F1-F4, F11 or F12.
-const int kAutoVodka[] = {VK_F4, VK_F3, VK_F2, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0};
+// Force Hax: the menu is on F5 (the owner's choice), although Vodka also flips force on-foot on it.
+const int kAutoVodka[] = {VK_F5, VK_F3, VK_F2, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0};
 // Teleport to Waypoint, Undo Last Teleport, Auto Drive (0.11.0, akarakalp's #92 and #94), Vehicle Jump (0.11.0,
 // Gamen0ut's #72: its F3 under larp is larp's clean recording key now, and larp has no F key left) and Restore Original
 // Character (0.11.0, issue #41) have no automatic key (0 above) on any layer: a stray press would move you, take the
@@ -879,12 +880,12 @@ int keyFromName(const std::string& name) {
     return 0;
 }
 bool reservedKey(int vk, std::string* who) {
-    if (layer() == Layer::Vodka && vk >= VK_F5 && vk <= VK_F10) {
+    if (layer() == Layer::Vodka && vk >= VK_F6 && vk <= VK_F10) {  // F5 is the menu key (Force Hax)
         static const char* const actions[] = {
-            "Vodka's Force On-Foot toggle", "Vodka's cursor lock", "Vodka's first-person view",
+            "Vodka's cursor lock", "Vodka's first-person view",
             "Vodka's vehicle camera auto-center", "Vodka's performance HUD", "Vodka's settings menu",
         };
-        if (who) *who = actions[vk - VK_F5];
+        if (who) *who = actions[vk - VK_F6];
         return true;
     }
     if (layer() == Layer::Vodka && (vk == VK_OEM_4 || vk == VK_OEM_6)) {  // 0.11.0: [ and ] can be hotkeys, not under Vodka

@@ -5,6 +5,15 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 0.1.2-alpha (2026-12-14) - Force Hax
+
+**The menu opens with F5 under Vodka.**
+
+Changed
+
+- **Menu key under Vodka: F5 instead of F4.** Vodka also toggles Force On-Foot on F5: if W and S stop driving, press
+  F5 again.
+
 ## 0.1.1-alpha (2026-12-14) - Force Hax
 
 **A new Classic look, on by default.**

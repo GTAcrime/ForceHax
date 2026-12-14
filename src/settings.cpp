@@ -349,8 +349,8 @@ void save() {
                          "# Num -, Num +, Num ., Scroll Lock, Pause, ; ' , . / [ ] =, none (no key; not for menu_key),\n"
                          "# or auto (F7/F8/F9/F11/F5; F6/F10/F9/F11/F5 under darner;\n"
                          "# F4/F3/F1/F11/F12 under larp; F5/F8/Home/F11/F12 under Nerr; F4/F2/Home/F11/End under MiniXS;\n"
-                         "# F4/F3/F2/F11/F12 under Vodka). Not the emulator's own keys: darner F1-F3/F7/F8, larp F2/F5-F10,\n"
-                         "# Nerr F1-F4/F6/F7/F9/F10, MiniXS F1/F3/F5-F8/F10/F12, Vodka F5-F10.\n"
+                         "# F5/F3/F2/F11/F12 under Vodka). Not the emulator's own keys: darner F1-F3/F7/F8, larp F2/F5-F10,\n"
+                         "# Nerr F1-F4/F6/F7/F9/F10, MiniXS F1/F3/F5-F8/F10/F12, Vodka F6-F10.\n"
                          "# Pad combos (menu_pad, clean_pad, ...: two buttons held together): two of A B X Y LB RB LT RT LS RS\n"
                          "# View Menu Up Down Left Right, as RB+Left; none (menu_pad: auto, RB+Left). Not RB+Right (ViceMenu's).\n"
                          "# Reload Plugins: its key is ViceHook's own (ViceHook.ini beside ViceHook.dll: [keys] reload_key=Insert, or\n"
@@ -558,7 +558,7 @@ int buildMenu() {
             .markNew("0.11.0")
             .info("Emulator", "The automatic keys depend on it, and the keys an emulator uses itself can't be "
                   "hotkeys: darner F1-F3, F7 and F8; larp F5-F10 (GIMZZY's build F2 too); Nerr F1-F4, F6, F7, F9 and "
-                  "F10; MiniXS F1, F3, F5-F8, F10 and F12; Vodka F5-F10.",
+                  "F10; MiniXS F1, F3, F5-F8, F10 and F12; Vodka F6-F10.",
                   [] { return std::string(ui::layerName()); });
     };
 
