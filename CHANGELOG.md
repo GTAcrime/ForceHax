@@ -5,6 +5,16 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 0.1.4-alpha (2026-12-15) - Force Hax
+
+**No description box under the options.**
+
+Changed
+
+- **The per-option description box is gone.** Browsing the menu no longer shows the paragraph explaining what the
+  highlighted option does; the menu goes straight from the option list to the footer. The option labels stay as they
+  were.
+
 ## 0.1.3-alpha (2026-12-14) - Force Hax
 
 **F5 opens the menu on every emulator.**

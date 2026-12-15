@@ -736,8 +736,8 @@ const char* const kHotkeyLabels[] = {"Open / Close Menu", "Clean Recording Mode"
 const char* const kHotkeyIni[] = {"menu_key", "clean_key", "ghost_key", "noclip_key", "first_person_key", "waypoint_key",
                                   "undo_teleport_key", "auto_drive_key", "vehicle_jump_key", "restore_character_key",
                                   "reload_plugins_key"};  // the last one isn't written: ViceHook keeps its key (ViceHook.ini)
-const int kAutoVictory[] = {VK_F7, VK_F8, VK_F9, VK_F11, VK_F5, 0, 0, 0, 0, 0, 0};
-const int kAutoDarner[] = {VK_F6, VK_F10, VK_F9, VK_F11, VK_F5, 0, 0, 0, 0, 0, 0};
+const int kAutoVictory[] = {VK_F5, VK_F8, VK_F9, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0};
+const int kAutoDarner[] = {VK_F5, VK_F10, VK_F9, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0};
 // larp and its forks (0.10.2, PR #49 by Marek-Codex; issues #43 and #39). larp uses F6 (lets the mouse go, in its
 // mouse-and-keyboard mode), F7 (its first-person view, since 4.3), F9 (its performance panel) and F10 (its settings
 // menu); GIMZZY's build F2 (lets the mouse go). Read in larp-amd's source, 2026-12-06 (crates/larp-hle/src/modules/
@@ -746,7 +746,7 @@ const int kAutoDarner[] = {VK_F6, VK_F10, VK_F9, VK_F11, VK_F5, 0, 0, 0, 0, 0, 0
 // forks (LarpCity, MiniXS, Vodka, bandaid) have them too: Kerosene's menu on F5 flipped force on-foot with every
 // opening, so W and S stopped driving after an odd number (#43, #39). So under larp the menu is F4, clean recording F3,
 // Ghost Observer F1, and F5 and F8 are larp's. Applies to larp, GIMZZY's build, larp-amd, LarpCity and bandaid.
-const int kAutoLarp[] = {VK_F4, VK_F3, VK_F1, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0};
+const int kAutoLarp[] = {VK_F5, VK_F3, VK_F1, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0};
 // Nerr (larp one folder down, runtime\bin\larp.exe beside "Nerr Launcher.exe") keeps F1 to F4 (settings, FPS advisor,
 // performance and pipeline panels), F7 (Menyoo) and F9 (the mouse) itself, so larp's F4 / F3 / F1 can't be its keys:
 // the menu stays on F5 there (tested on Nerr 4.0 r5 in 0.10.1; its larp has no force on-foot key: no such text in its
@@ -755,7 +755,7 @@ const int kAutoNerr[] = {VK_F5, VK_F8, VK_HOME, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0
 // MiniXS (Androtim/MiniXS, read 2026-12-10: crates/larp-hle/src/modules/gameinput.rs, gameinput/mouse.rs) uses F1 and
 // F10 (its menu), F3 (its performance panel), F5 (force on-foot), F6 (mouse capture), F7 (first person), F8 (vehicle
 // camera auto-center) and F12 (screenshots); F9 it leaves to PresentMon.
-const int kAutoMiniXS[] = {VK_F4, VK_F2, VK_HOME, VK_F11, VK_END, 0, 0, 0, 0, 0, 0};
+const int kAutoMiniXS[] = {VK_F5, VK_F2, VK_HOME, VK_F11, VK_END, 0, 0, 0, 0, 0, 0};
 // Vodka (skuza's fork of larp) uses F5 (force on-foot), F6 (cursor lock), F7 (first person), F8 (vehicle camera
 // auto-center), F9 (performance HUD) and F10 (settings menu), plus [ and ] for aim sensitivity and Alt+Enter. Read in
 // Vodka's source, 2026-12-09 (crates/larp-hle/src/modules/gameinput.rs, gameinput/mnk.rs, settings/menu.rs).
@@ -991,6 +991,7 @@ int hotkey(Hotkey h) {
     const int i = int(h);
     if (settings.keys[i] < 0) return 0;  // no key (0.11.0: Esc on its row)
     if (pickedKey(settings.keys[i])) return settings.keys[i];
+    if (h == Hotkey::Menu) return VK_F5;  // Force Hax: F5 on every emulator, also where the emulator uses F5 itself
     int used[int(Hotkey::Count)] = {}, n = 0;
     for (int j = 0; j < int(Hotkey::Count); ++j)
         if (j != i && j != int(Hotkey::ReloadPlugins) && pickedKey(settings.keys[j])) used[n++] = settings.keys[j];
@@ -2521,46 +2522,8 @@ void drawMenu() {
     }
     y += listH;
 
-    // 5. Description
+    // 5. Description — removed: no per-option description box (Force Hax).
     const Item* cur = n > 0 ? &m.items[size_t(f.sel)] : nullptr;
-    std::string desc = cur ? cur->desc : i18n::tr("Nothing here yet.");
-    if (cur && tagsOn() && thisVersion(cur->newIn)) desc = util::fmt(i18n::tr("New in %s.").c_str(), cur->newIn) + " " + desc;
-    if (cur && cur->badge == Badge::Exp)
-        desc += settings.experimental ? "  [" + i18n::tr("EXP: built on natives not yet checked in game") + "]"
-                                       : "  [" + i18n::tr("EXP: locked, see Settings") + "]";
-    if (jobs::busy()) desc = i18n::tr("Working: ") + i18n::tr(jobs::current()) + "...   " + desc;
-    // Every line of it, never cut with "..." (0.11.0): the box grows to the text. If it would run past the bottom of the
-    // screen (under the footer), the text gets a little smaller, down to 80%, and if even that is too tall it's all shown
-    // anyway. Wrapped once per text, width and room, not every frame.
-    static std::string s_descKey;
-    static float s_descW = -1.f, s_descRoom = -1.f, s_descSize = 0.f;
-    static std::vector<std::string> s_lines;
-    const float descW = w - th::PadX * 2.f - PX(6);
-    const float footerH = settings.showHints ? th::FooterRowH * 2.f + PY(4) : 0.f;
-    const float room = 1.f - PY(6) - footerH - y;
-    if (desc != s_descKey || descW != s_descW || std::fabs(room - s_descRoom) > 0.002f) {
-        for (const float k : {1.f, 0.93f, 0.87f, 0.8f}) {
-            s_descSize = th::TextDesc * k;
-            s_lines = wrap(desc, descW, s_descSize, size_t(-1));
-            if (PY(12) + s_descSize * 1.38f * float(std::max<size_t>(s_lines.size(), 1)) <= room) break;
-        }
-        s_descKey = desc;
-        s_descW = descW;
-        s_descRoom = room;
-    }
-    const std::vector<std::string>& lines = s_lines;
-    const float descSize = s_descSize;
-    float lineH = descSize * 1.38f;
-    float descH = PY(12) + lineH * float(std::max<size_t>(lines.size(), 1));
-    rect(x, y, w, descH, th::DescBg);
-    if (g_look.description >= 0) drawImage(g_look.description, x, y, w, descH, g_alpha);
-    if (!g_look.classic) {
-        hgrad(x, y, w, PY(1), WithA(acc, 0xA0), WithA(acc2, 0x40));
-        rect(x, y + PY(6), PX(2), descH - PY(12), acc2);
-    }
-    for (size_t i = 0; i < lines.size(); ++i)
-        text(lines[i], x + th::PadX + PX(4), y + PY(6) + lineH * (float(i) + 0.5f), descSize, th::TextDim, 0);
-    y += descH;
 
     // 6. Footer
     if (g_look.classic) {  // one bar: the arrow in the middle, the position on the right
